@@ -107,3 +107,45 @@ get_disk_usage() {
             printf "%.2f\n", 100 - free
         }'
 }
+
+# Read 1-minute, 5-minute and 15-minute load averages
+get_load_averages() {
+    LC_ALL=C awk '
+        NR == 1 {
+            if (NF < 3 ||
+                $1 !~ /^[0-9]+([.][0-9]+)?$/ ||
+                $2 !~ /^[0-9]+([.][0-9]+)?$/ ||
+                $3 !~ /^[0-9]+([.][0-9]+)?$/) {
+                exit 1
+            }
+
+            printf "%.2f %.2f %.2f\n", $1, $2, $3
+        }
+    ' /proc/loadavg
+}
+
+
+# Return the number of online logical CPUs
+get_cpu_cores() {
+    getconf _NPROCESSORS_ONLN
+}
+
+
+# Calculate normalized 1-minute load
+get_normalized_load() {
+    local load1 load5 load15 cores
+
+    read -r load1 load5 load15 < <(get_load_averages) || return 1
+
+    cores=$(get_cpu_cores) || return 1
+
+    if [[ ! "$cores" =~ ^[1-9][0-9]*$ ]]; then
+        return 1
+    fi
+
+    LC_ALL=C awk -v load="$load1" -v cores="$cores" '
+        BEGIN {
+            printf "%.2f\n", load / cores
+        }
+    '
+}

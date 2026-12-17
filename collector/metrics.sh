@@ -72,3 +72,38 @@ get_ram_usage() {
         }
     ' /proc/meminfo
 }
+
+# Calculate available disk space percentage
+get_disk_free() {
+    LC_ALL=C df -P -B1 / | LC_ALL=C awk '
+        NR == 2 {
+            used = $3
+            available = $4
+            found = 1
+        }
+
+        END {
+            total = used + available
+
+            if (!found || total <= 0 ||
+                available < 0 || used < 0) {
+                exit 1
+            }
+
+            printf "%.2f\n", (available / total) * 100
+        }
+    '
+}
+
+
+# Calculate disk usage percentage
+get_disk_usage() {
+    local free_percent
+
+    free_percent=$(get_disk_free) || return 1
+
+    LC_ALL=C awk -v free="$free_percent" \
+        'BEGIN {
+            printf "%.2f\n", 100 - free
+        }'
+}

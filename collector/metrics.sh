@@ -149,3 +149,101 @@ get_normalized_load() {
         }
     '
 }
+
+# Automatically detect the default network interface
+get_network_interface() {
+    if [[ -n "${SOOFWARE_NET_IFACE:-}" ]]; then
+        printf "%s\n" "$SOOFWARE_NET_IFACE"
+        return 0
+    fi
+
+    ip -4 route show default | awk '
+        {
+            for (i = 1; i <= NF; i++) {
+                if ($i == "dev" && i < NF) {
+                    print $(i + 1)
+                    exit
+                }
+            }
+        }
+    '
+}
+
+
+# Read timestamp, received bytes and transmitted bytes
+read_network_counters() {
+    local interface="$1"
+    local timestamp
+
+    read -r timestamp _ < /proc/uptime || return 1
+
+    LC_ALL=C awk -F ':' \
+        -v iface="$interface" \
+        -v timestamp="$timestamp" '
+        NF == 2 {
+            name = $1
+            gsub(/[[:space:]]/, "", name)
+
+            if (name == iface) {
+                counters = $2
+                sub(/^[[:space:]]+/, "", counters)
+                split(counters, fields, /[[:space:]]+/)
+
+                if (fields[1] !~ /^[0-9]+$/ ||
+                    fields[9] !~ /^[0-9]+$/) {
+                    exit 1
+                }
+
+                printf "%s %s %s\n",
+                    timestamp, fields[1], fields[9]
+
+                found = 1
+                exit
+            }
+        }
+
+        END {
+            if (!found) exit 1
+        }
+    ' /proc/net/dev
+}
+
+
+# Calculate network receive and transmit rates in Bytes/sec
+get_network_rates() {
+    local interface
+    local time1 rx1 tx1
+    local time2 rx2 tx2
+
+    interface=$(get_network_interface) || return 1
+
+    [[ -n "$interface" ]] || return 1
+
+    # First measurement
+    read -r time1 rx1 tx1 \
+        < <(read_network_counters "$interface") || return 1
+
+    sleep 1
+
+    # Second measurement
+    read -r time2 rx2 tx2 \
+        < <(read_network_counters "$interface") || return 1
+
+    LC_ALL=C awk \
+        -v t1="$time1" -v t2="$time2" \
+        -v rx1="$rx1" -v rx2="$rx2" \
+        -v tx1="$tx1" -v tx2="$tx2" '
+        BEGIN {
+            elapsed = t2 - t1
+
+            if (elapsed <= 0 || rx2 < rx1 || tx2 < tx1) {
+                exit 1
+            }
+
+            rx_rate = (rx2 - rx1) / elapsed
+            tx_rate = (tx2 - tx1) / elapsed
+
+            printf "%.2f %.2f\n", rx_rate, tx_rate
+        }
+    '
+}

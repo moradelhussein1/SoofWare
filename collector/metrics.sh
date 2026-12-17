@@ -47,3 +47,28 @@ get_cpu_usage() {
             printf "%.2f\n", ((total - idle) / total) * 100
         }'
 }
+
+# Calculate RAM usage percentage
+get_ram_usage() {
+    LC_ALL=C awk '
+        /^MemTotal:/ {
+            total = $2
+        }
+
+        /^MemAvailable:/ {
+            available = $2
+            available_found = 1
+        }
+
+        END {
+            if (total <= 0 || !available_found ||
+                available < 0 || available > total) {
+                exit 1
+            }
+
+            used = total - available
+
+            printf "%.2f\n", (used / total) * 100
+        }
+    ' /proc/meminfo
+}

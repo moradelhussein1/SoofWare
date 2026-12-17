@@ -42,3 +42,46 @@ before being included in the project.
 
 Experimental results, bug stories and testing evidence
 must come from actual team work.
+
+## BRN-01 - Historical Data Validation
+
+- Contributor: Habiba
+- Date: 2026-12-17 to 2026-12-18
+- AI Tool: ChatGPT
+- Request: Assistance with implementing and understanding historical CSV validation using Bash and AWK.
+
+### Accepted Suggestions
+- File existence, readability and empty file checks.
+- CSV header validation according to DATA_CONTRACTS.md.
+- UTC timestamp and calendar validation.
+- Numeric field and percentage validation.
+- Missing measurement handling without replacing values with zero.
+- Malformed row detection.
+- Filtering invalid historical records.
+- Configurable stale data detection.
+- Synthetic test fixture creation.
+- Ubuntu and VirtualBox troubleshooting.
+
+### Modified or Rejected Suggestions
+- Separate AWK validation blocks were combined into one block.
+- Invalid records are excluded from future calculations.
+- Missing numeric measurements remain empty.
+- Implementation was limited to BRN-01.
+- Timestamp and numeric formats follow the current contract examples and require confirmation during integration.
+
+### Verification Performed
+- Bash syntax checks.
+- Missing, empty and non-empty file tests.
+- Valid and invalid CSV header tests.
+- Invalid timestamp and numeric field tests.
+- Malformed row and combined validation tests.
+- Missing measurement and zero value tests.
+- Header-only file test.
+- Fresh and stale data tests.
+
+The observed test outputs matched the expected results
+at each development stage.
+
+All test fixtures are synthetic.
+No real stress experiments or Collector integration
+tests were performed during this task.

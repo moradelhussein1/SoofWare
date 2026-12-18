@@ -43,6 +43,82 @@ before being included in the project.
 Experimental results, bug stories and testing evidence
 must come from actual team work.
 
+## BRN-01 - Historical Data Validation
+
+- Contributor: Habiba
+- Date: 2026-12-17 to 2026-12-18
+- AI Tool: ChatGPT
+- Request: Assistance with implementing and understanding historical CSV validation using Bash and AWK.
+
+### Accepted Suggestions
+- File existence, readability and empty file checks.
+- CSV header validation according to DATA_CONTRACTS.md.
+- UTC timestamp and calendar validation.
+- Numeric field and percentage validation.
+- Missing measurement handling without replacing values with zero.
+- Malformed row detection.
+- Filtering invalid historical records.
+- Configurable stale data detection.
+- Synthetic test fixture creation.
+- Ubuntu and VirtualBox troubleshooting.
+
+### Modified or Rejected Suggestions
+- Separate AWK validation blocks were combined into one block.
+- Invalid records are excluded from future calculations.
+- Missing numeric measurements remain empty.
+- Implementation was limited to BRN-01.
+- Timestamp and numeric formats follow the current contract examples and require confirmation during integration.
+
+### Verification Performed
+- Bash syntax checks.
+- Missing, empty and non-empty file tests.
+- Valid and invalid CSV header tests.
+- Invalid timestamp and numeric field tests.
+- Malformed row and combined validation tests.
+- Missing measurement and zero value tests.
+- Header-only file test.
+- Fresh and stale data tests.
+
+The observed test outputs matched the expected results
+at each development stage.
+
+All test fixtures are synthetic.
+No real stress experiments or Collector integration
+tests were performed during this task.
+
+## BRN-02 - Historical Statistics and Baseline
+
+- Contributor: Habiba
+- Date: 2026-12-18
+- AI Tool: ChatGPT
+- Request: Implement historical statistics and baseline calculations using Bash and AWK.
+
+### Accepted Suggestions
+- Create a separate baseline.awk script.
+- Reuse BRN-01 validation before statistical analysis.
+- Calculate average, minimum, maximum and count for CPU, RAM and free disk space.
+- Preserve missing measurements without converting them to zero.
+- Add a --baseline execution mode.
+- Handle insufficient historical data.
+
+### Modified or Rejected Suggestions
+- Use the arithmetic mean as a preliminary baseline.
+- Use all available valid historical measurements without a fixed time window.
+- Keep the baseline separate from health scoring and prediction.
+- No changes were made to the shared data contracts.
+
+### Verification Performed
+- Normal synthetic data test.
+- Missing measurement and zero value test.
+- Invalid record filtering test.
+- Header-only and insufficient data test.
+- Bash syntax and Git whitespace checks.
+
+Observed averages and measurement counts matched
+the expected synthetic test results.
+
+Real Collector integration and experimental baseline
+evaluation are pending.
 ## Morad - Collector Development
 
 AI assistance:

@@ -145,3 +145,56 @@ Limitations:
 - Cross-machine deployment and final team integration remain
   subject to testing.
 
+
+## BRN-05 - Thirty-Minute Predictions
+
+- Contributor: Habiba
+- Date: 2026-12-18
+- AI Tool: ChatGPT
+- Request: Implement thirty-minute resource predictions using Bash and AWK.
+
+### Accepted Suggestions
+- Reuse validated historical data and linear trend calculations.
+- Extrapolate CPU, RAM and free disk space for thirty minutes.
+- Limit predicted percentages to the range from 0 to 100.
+- Read configurable thresholds from config/thresholds.json.
+- Detect predicted warning and critical threshold crossings.
+- Determine predicted mood and risk level.
+- Generate human-readable prediction explanations.
+- Handle missing, insufficient and stale measurements.
+
+### Modified or Rejected Suggestions
+- Use linear extrapolation without machine learning.
+- Preserve missing measurements instead of treating them as zero.
+- Apply mood priority when multiple resource problems are predicted.
+- Use a preliminary risk mapping based on predicted severity.
+- Return null when no reliable mood or risk prediction is available.
+- Keep JSON output implementation separate for BRN-06.
+
+### Verification Performed
+- Increasing CPU usage test.
+- Increasing RAM usage test.
+- Stable disk space test.
+- Missing measurement test.
+- Insufficient historical data test.
+- Stale historical data test.
+- Decreasing resource usage test.
+- Low disk space prediction test.
+- Malformed CSV row validation test.
+
+All nine listed synthetic test checks produced the expected results.
+
+### Limitations
+- Risk mapping requires confirmation against the shared data contract.
+- Predictions are extrapolated from the latest valid measurement.
+- Linear extrapolation does not guarantee future resource usage.
+- No real resource stress experiments were performed.
+- Collector integration and JSON output verification are pending.
+
+### Final Review
+- Added explanations for insufficient historical data.
+- Updated risk mapping to classify new threshold crossings as HIGH.
+- Verified the CPU prediction example from 65% to 85% using synthetic data.
+- Verified insufficient data explanations.
+- Both additional synthetic tests produced the expected results.
+- Final risk mapping remains subject to team confirmation.

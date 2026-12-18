@@ -1,0 +1,48 @@
+{
+  "cpu_percent": {
+    "warning": 75,
+    "critical": 90,
+    "hysteresis": 5,
+    "direction": "high"
+  },
+  "ram_percent": {
+    "warning": 80,
+    "critical": 95,
+    "hysteresis": 5,
+    "direction": "high"
+  },
+  "disk_free_percent": {
+    "warning": 20,
+    "critical": 10,
+    "hysteresis": 2,
+    "direction": "low"
+  },
+  "normalized_load": {
+    "warning": 0.8,
+    "critical": 1.2,
+    "hysteresis": 0.1,
+    "direction": "high"
+  },
+  "temperature_c": {
+    "warning": 75,
+    "critical": 85,
+    "hysteresis": 3,
+    "direction": "high"
+  },
+  "zombie_count": {
+    "warning": 1,
+    "critical": 5,
+    "hysteresis": 0,
+    "direction": "high"
+  },
+  "swap_percent": {
+    "warning": 50,
+    "critical": 80,
+    "hysteresis": 5,
+    "direction": "high"
+  },
+  "warning_samples": 2,
+  "critical_samples": 1,
+  "recovery_samples": 2,
+  "notification_cooldown_seconds": 60
+}

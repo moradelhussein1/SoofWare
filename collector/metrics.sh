@@ -75,7 +75,7 @@ get_ram_usage() {
 
 # Calculate available disk space percentage
 get_disk_free() {
-    LC_ALL=C df -P -B1 / | LC_ALL=C awk '
+    LC_ALL=C df -P -B1 "${SOOFWARE_DISK_PATH:-/}" | LC_ALL=C awk '
         NR == 2 {
             used = $3
             available = $4
@@ -246,4 +246,212 @@ get_network_rates() {
             printf "%.2f %.2f\n", rx_rate, tx_rate
         }
     '
+}
+get_native_temperature() {
+    local hw driver label raw file
+
+    for hw in /sys/class/hwmon/hwmon*; do
+        [[ -r "$hw/name" ]] || continue
+        driver=$(cat "$hw/name")
+
+        case "$driver" in
+            coretemp|k10temp) ;;
+            *) continue ;;
+        esac
+
+        for file in "$hw"/temp*_label; do
+            [[ -r "$file" ]] || continue
+            label=$(cat "$file")
+
+            case "$label" in
+                "Package id "*|Tdie) ;;
+                *) continue ;;
+            esac
+
+            [[ -r "${file%_label}_input" ]] || continue
+            raw=$(cat "${file%_label}_input")
+
+            [[ "$raw" =~ ^-?[0-9]+$ ]] || continue
+
+            LC_ALL=C awk -v t="$raw" \
+                'BEGIN {printf "%.2f\n", t / 1000}'
+
+            return 0
+        done
+    done
+
+    return 1
+}
+read_host_status() {
+    local now
+
+    [[ -n "${SOOFWARE_HOST_STATUS_FILE:-}" ]] || return 1
+    [[ -r "$SOOFWARE_HOST_STATUS_FILE" ]] || return 1
+
+    now=$(date +%s)
+
+    jq -ce --argjson now "$now" '
+        select(type == "object") |
+        select((.timestamp | type) == "number") |
+        select(
+            ($now - .timestamp) >= -5 and
+            ($now - .timestamp) <= 15
+        )
+    ' "$SOOFWARE_HOST_STATUS_FILE"
+}
+
+
+get_host_temperature() {
+    local result payload temp timestamp now age
+    local vbox_path
+
+    if [[ -n "${SOOFWARE_HOST_STATUS_FILE:-}" ]]; then
+
+        result=$(read_host_status) || return 1
+
+        payload=$(jq -er '
+            .temperature_payload |
+            select(type == "string")
+        ' <<< "$result") || return 1
+
+    else
+
+        vbox_path=$(command -v VBoxControl) || return 1
+
+        result=$(timeout 2s sudo -n "$vbox_path" \
+            guestproperty get \
+            /SoofWare/HostTemperature 2>/dev/null) ||
+            return 1
+
+        payload=$(printf '%s\n' "$result" |
+            sed -n 's/^Value: //p')
+
+    fi
+
+    [[ "$payload" =~ ^(-?[0-9]+([.][0-9]+)?)\|([0-9]{10})$ ]] ||
+        return 1
+
+    temp="${BASH_REMATCH[1]}"
+    timestamp="${BASH_REMATCH[3]}"
+
+    now=$(date +%s)
+    age=$((now - 10#$timestamp))
+
+    if (( age < -5 || age > 15 )); then
+        return 1
+    fi
+
+    printf '%s\n' "$temp"
+}
+
+
+
+read_cpu_temperature() {
+    local temp
+
+    if temp=$(get_native_temperature); then
+        printf '%s native\n' "$temp"
+
+    elif temp=$(get_host_temperature); then
+        printf '%s host\n' "$temp"
+
+    else
+        printf 'null unavailable\n'
+    fi
+}
+
+
+get_cpu_temperature() {
+    local temp source
+
+    read -r temp source <<< "$(read_cpu_temperature)"
+
+    printf '%s\n' "$temp"
+}
+get_zombie_count() {
+    ps -eo stat= | awk '
+        $1 ~ /^Z/ {count++}
+        END {print count+0}
+    '
+}
+get_swap_usage() {
+    LC_ALL=C awk '
+        /^SwapTotal:/ {total = $2}
+        /^SwapFree:/  {free = $2}
+        END {
+            if (total > 0)
+                printf "%.2f\n", (total-free)*100/total
+            else
+                print "null"
+        }
+    ' /proc/meminfo
+}
+get_uptime_seconds() {
+    awk '{printf "%d\n", $1}' /proc/uptime
+}
+get_process_counts() {
+    ps -eo stat= | awk '
+        {
+            total++
+            if ($1 ~ /^R/)
+                running++
+        }
+        END {
+            printf "%d %d\n", total, running
+        }
+    '
+}
+get_logged_in_users() {
+    local result users
+
+    if [[ -n "${SOOFWARE_HOST_STATUS_FILE:-}" ]]; then
+
+        result=$(read_host_status) || {
+            printf 'null\n'
+            return 0
+        }
+
+        jq -r '
+            .logged_in_users |
+            if type == "number" and . >= 0 and floor == .
+            then .
+            else null
+            end
+        ' <<< "$result"
+
+        return
+    fi
+
+    if [[ -n "${SOOFWARE_UTMP_PATH:-}" ]]; then
+
+        [[ -f "$SOOFWARE_UTMP_PATH" &&
+           -r "$SOOFWARE_UTMP_PATH" ]] || {
+            printf 'null\n'
+            return 0
+        }
+
+        users=$(who "$SOOFWARE_UTMP_PATH") || {
+            printf 'null\n'
+            return 0
+        }
+
+    else
+
+        users=$(who) || {
+            printf 'null\n'
+            return 0
+        }
+
+    fi
+
+    printf '%s\n' "$users" | awk '
+        NF { users[$1] = 1 }
+        END { print length(users) }
+    '
+}
+get_timestamp() {
+    date -u +"%Y-%m-%dT%H:%M:%SZ"
+}
+get_hostname() {
+    printf '%s\n' "${SOOFWARE_HOSTNAME:-$(hostname)}"
 }

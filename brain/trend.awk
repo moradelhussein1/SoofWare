@@ -94,6 +94,7 @@ END {
 		latestEpoch = firstEpoch + latestTime * 60
 		if (referenceEpoch - latestEpoch > staleSeconds) {
 			printf "%s Trend: unavailable\n", names[i]
+            unavailableMetrics++
 			printf "%s Reason: Stale data\n", names[i]
 			continue
 		}
@@ -133,6 +134,9 @@ END {
             printf "%s Explanation: Metric is predicted to be within normal limits (%.2f%%).\n", names[i], predictedValue
         }
         predictedSeverities[i] = predictedSeverity
+        currentValues[i] = currentValue
+        predictedValues[i] = predictedValue
+        currentSeverities[i] = currentSeverity
         if (predictedSeverity > currentSeverity) {
             crossingDetected = 1
         }
@@ -160,6 +164,36 @@ END {
         riskLevel = "null"
     }
     print "Risk Level:", riskLevel
+    # BRN-06: Prediction status
+    if (predictedMood != "null") {
+        predictionStatus = "ready"
+    } else if (unavailableMetrics > 0) {
+        predictionStatus = "unavailable"
+    } else {
+        predictionStatus = "insufficient_data"
+    }
+    print "Prediction Status:", predictionStatus
+    # BRN-06: Select prediction metric
+    selectedMetric = 0
+    metricKeys[4] = "cpu_percent"
+    metricKeys[5] = "ram_percent"
+    metricKeys[6] = "disk_free_percent"
+    if (predictedMood == "HUNGRY") {
+        selectedMetric = 6
+    } else if (predictedMood == "TIRED") {
+        cpuRisk = (predictedSeverities[4] == 2 || predictedSeverities[4] > currentSeverities[4]) ? 2 : predictedSeverities[4]
+        ramRisk = (predictedSeverities[5] == 2 || predictedSeverities[5] > currentSeverities[5]) ? 2 : predictedSeverities[5]
+        selectedMetric = (ramRisk > cpuRisk ? 5 : 4)
+    }
+    if (selectedMetric != 0) {
+        print "Selected Metric:", metricKeys[selectedMetric]
+        printf "Selected Current Value: %.2f\n", currentValues[selectedMetric]
+        printf "Selected Predicted Value: %.2f\n", predictedValues[selectedMetric]
+    } else {
+        print "Selected Metric: null"
+        print "Selected Current Value: null"
+        print "Selected Predicted Value: null"
+    }
 }
 
 # BRN-05: Threshold classification

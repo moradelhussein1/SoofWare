@@ -198,3 +198,44 @@ All nine listed synthetic test checks produced the expected results.
 - Verified insufficient data explanations.
 - Both additional synthetic tests produced the expected results.
 - Final risk mapping remains subject to team confirmation.
+
+## BRN-06 - Prediction JSON Generation
+
+### AI Assistance
+- Assisted with prediction metric selection and status classification.
+- Assisted with implementing prediction.sh using Bash, AWK and jq.
+- Assisted with atomic file writing and JSON contract validation.
+- Suggested synthetic test cases and terminal verification commands.
+
+### Implementation
+- Updated brain/trend.awk to select the prediction metric.
+- Added ready, insufficient_data and unavailable statuses.
+- Created brain/prediction.sh to generate prediction.json.
+- Created brain/validate_prediction.jq to validate the JSON structure.
+- Added atomic writing using a temporary file and rename.
+- Added an optional output path for isolated testing.
+- Missing or unavailable predictions use null values.
+
+### Verification
+- Increasing CPU: PASS (TIRED, HIGH).
+- Decreasing usage: PASS (HAPPY, LOW).
+- Low disk space: PASS (HUNGRY, HIGH).
+- Insufficient data: PASS.
+- Stale data: PASS.
+- Missing history file: PASS.
+- Stable data: PASS (HAPPY, LOW).
+- Malformed data: PASS.
+- Invalid prediction rejection: PASS.
+- Bash syntax check: PASS.
+- Git diff whitespace check: PASS.
+
+### Decisions and Limitations
+- Metric selection follows predicted mood priority.
+- CPU is selected when CPU and RAM have equal risk.
+- Risk level represents the highest predicted risk across metrics.
+- Healthy predictions use null for the selected metric and values.
+- These selection and nullable-field decisions require team confirmation.
+- JSON generation currently depends on the trend text output.
+- Tests used synthetic data, not real system stress experiments.
+- Live Collector integration and concurrent reader testing remain pending.
+- Analytics features are outside the current implementation scope.

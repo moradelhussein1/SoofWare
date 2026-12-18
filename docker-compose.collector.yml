@@ -1,0 +1,59 @@
+services:
+  collector:
+    build:
+      context: .
+      dockerfile: collector/Dockerfile
+
+    image: soofware-collector:dev
+
+    pid: host
+    network_mode: host
+
+    user: "${SOOFWARE_UID:-1000}:${SOOFWARE_GID:-1000}"
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,nosuid,nodev
+
+    environment:
+      SOOFWARE_DATA_DIR: /app/data
+      SOOFWARE_COLLECTION_INTERVAL: "5"
+      SOOFWARE_DISK_PATH: /host-root-probe
+      SOOFWARE_HOSTNAME: "${SOOFWARE_HOSTNAME:?Set hostname}"
+      SOOFWARE_MONITORING_USER: "${SOOFWARE_MONITORING_USER:?Set username}"
+      SOOFWARE_HOST_STATUS_FILE: /host-data/host_status.json
+
+    volumes:
+      - type: bind
+        source: "${SOOFWARE_COLLECTOR_DATA_DIR:-./.runtime/docker-test}"
+        target: /app/data
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: ./.runtime/host
+        target: /host-data
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: /soofware-root-probe
+        target: /host-root-probe
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - type: bind
+        source: ./config
+        target: /app/config
+        read_only: true
+        bind:
+          create_host_path: false

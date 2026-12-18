@@ -215,7 +215,17 @@ async function loadThresholds() {
 
     }
 
-    const thresholds = await response.json();
+    const config = await response.json();
+
+    const thresholds = {
+        cpu_warning: config?.cpu_percent?.warning,
+        ram_warning: config?.ram_percent?.warning,
+        disk_free_warning: config?.disk_free_percent?.warning,
+        load_warning: config?.normalized_load?.warning,
+        temperature_warning: config?.temperature_c?.warning,
+        zombie_warning: config?.zombie_count?.warning,
+        swap_warning: config?.swap_percent?.warning
+    };
 
     const required = [
         "cpu_warning",

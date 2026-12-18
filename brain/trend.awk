@@ -4,6 +4,13 @@ BEGIN {
 	names[4] = "CPU"
 	names[5] = "RAM"
 	names[6] = "Disk Free"
+    split(thresholds, groups, ";")
+    for (i = 4; i <= 6; i++) {
+        split(groups[i - 3], values, ",")
+        warning[i] = values[1] + 0
+        critical[i] = values[2] + 0
+        thresholdDirection[i] = values[3]
+    }
 }
 
 NR == 1 {
@@ -78,6 +85,7 @@ END {
 		denominator = n * sumXX - sumX * sumX
 		if (n < 2 || denominator <= 0) {
 			printf "%s Trend: insufficient_data\n", names[i]
+            printf "%s Reason: Not enough valid measurements at distinct timestamps.\n", names[i]
 			continue
 		}
 		referenceTime = now
@@ -109,5 +117,64 @@ END {
 		printf "%s Count: %d/%d\n", names[i], n, window
 		printf "%s Current Value: %.2f%%\n", names[i], currentValue
 		printf "%s Predicted Value (30 min): %.2f%%\n", names[i], predictedValue
+        currentSeverity = getSeverity(currentValue, i)
+        predictedSeverity = getSeverity(predictedValue, i)
+        severityNames[0] = "NORMAL"
+        severityNames[1] = "WARNING"
+        severityNames[2] = "CRITICAL"
+        printf "%s Current Severity: %s\n", names[i], severityNames[currentSeverity]
+        printf "%s Predicted Severity: %s\n", names[i], severityNames[predictedSeverity]
+        printf "%s Threshold Crossing: %s\n", names[i], (predictedSeverity > currentSeverity ? "YES" : "NO")
+        if (predictedSeverity > currentSeverity) {
+            printf "%s Explanation: Trend predicts a higher severity within 30 minutes (%.2f%% to %.2f%%).\n", names[i], currentValue, predictedValue
+        } else if (predictedSeverity > 0) {
+            printf "%s Explanation: Metric is predicted to remain at an abnormal level (%.2f%%).\n", names[i], predictedValue
+        } else {
+            printf "%s Explanation: Metric is predicted to be within normal limits (%.2f%%).\n", names[i], predictedValue
+        }
+        predictedSeverities[i] = predictedSeverity
+        if (predictedSeverity > currentSeverity) {
+            crossingDetected = 1
+        }
+        validPredictions++
 	}
+    # BRN-05: Predicted mood
+    if (predictedSeverities[6] > 0) {
+        predictedMood = "HUNGRY"
+    } else if (predictedSeverities[4] > 0 || predictedSeverities[5] > 0) {
+        predictedMood = "TIRED"
+    } else if (validPredictions == 3) {
+        predictedMood = "HAPPY"
+    } else {
+        predictedMood = "null"
+    }
+    print "Predicted Mood:", predictedMood
+    # BRN-05: Risk level
+    if (crossingDetected || predictedSeverities[4] == 2 || predictedSeverities[5] == 2 || predictedSeverities[6] == 2) {
+        riskLevel = "HIGH"
+    } else if (predictedSeverities[4] == 1 || predictedSeverities[5] == 1 || predictedSeverities[6] == 1) {
+        riskLevel = "MEDIUM"
+    } else if (validPredictions == 3) {
+        riskLevel = "LOW"
+    } else {
+        riskLevel = "null"
+    }
+    print "Risk Level:", riskLevel
+}
+
+# BRN-05: Threshold classification
+
+function getSeverity(value, metric) {
+    if (thresholdDirection[metric] == "high") {
+        if (value >= critical[metric])
+            return 2
+        if (value >= warning[metric])
+            return 1
+    } else {
+        if (value <= critical[metric])
+            return 2
+        if (value <= warning[metric])
+            return 1
+    }
+    return 0
 }

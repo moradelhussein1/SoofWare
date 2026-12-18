@@ -70,10 +70,45 @@ if [ "${2:-}" = "--trend" ]; then
 
     trendNow=$(date -u -d "${BRAIN_REFERENCE_TIME:-now}" +%Y-%m-%dT%H:%M:%SZ) || exit 1
 
+    # BRN-05: Read configurable thresholds
+
+    configFile="$scriptDir/../config/thresholds.json"
+
+    if [ ! -r "$configFile" ]; then
+        echo "Error: Threshold configuration unavailable." >&2
+        exit 1
+    fi
+
+    thresholds=$(jq -er '
+        [.cpu_percent, .ram_percent, .disk_free_percent]
+        | map(
+            select(
+                (.warning | type) == "number" and
+                (.critical | type) == "number" and
+                .warning >= 0 and .warning <= 100 and
+                .critical >= 0 and .critical <= 100 and
+                (
+                    (.direction == "high" and .warning < .critical) or
+                    (.direction == "low" and .warning > .critical)
+                )
+            )
+        )
+        | select(length == 3)
+        | map([.warning, .critical, .direction] | join(","))
+        | join(";")
+    ' "$configFile") || {
+        echo "Error: Invalid threshold configuration." >&2
+        exit 1
+    }
+
     trendStats=$(
         set -o pipefail
         bash "$0" "$historyFile" --validate-only |
-        LC_ALL=C awk -F, -v window="$window" -v now="$trendNow" -f "$scriptDir/trend.awk"
+        LC_ALL=C awk -F, \
+            -v window="$window" \
+            -v now="$trendNow" \
+            -v thresholds="$thresholds" \
+            -f "$scriptDir/trend.awk"
     ) || exit 1
 
     printf "%s\n" "$trendStats"

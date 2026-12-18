@@ -21,6 +21,21 @@ fi
 
 expectedHeader="timestamp,hostname,username,cpu_percent,ram_percent,disk_free_percent,load_1m,load_5m,load_15m,network_rx_bps,network_tx_bps,temperature_c,zombie_count,swap_percent,uptime_seconds,cpu_cores,total_processes,running_processes,logged_in_users"
 
+# BRN-02: Historical baseline mode
+if [ "${2:-}" = "--baseline" ]; then
+    scriptDir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
+    baselineNow=$(date -u -d "${BRAIN_REFERENCE_TIME:-now}" +%Y-%m-%dT%H:%M:%SZ) || exit 1
+
+    baselineStats=$(
+        set -o pipefail
+        bash "$0" "$historyFile" --validate-only |
+        LC_ALL=C awk -F, -v now="$baselineNow" -f "$scriptDir/baseline.awk"
+    ) || exit 1
+
+    printf "%s\n" "$baselineStats"
+    exit 0
+fi
+
 checkFreshness=1
 case "${2:-}" in
     --validate-only) checkFreshness=0 ;;

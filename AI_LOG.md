@@ -119,3 +119,29 @@ the expected synthetic test results.
 
 Real Collector integration and experimental baseline
 evaluation are pending.
+## Morad - Collector Development
+
+AI assistance:
+- Explained Linux procfs and system resource measurements.
+- Assisted with Bash function implementation and debugging.
+- Suggested the VirtualBox temperature workaround.
+- Assisted with PowerShell and Ubuntu host relay scripts.
+- Helped implement atomic JSON writing and CSV generation.
+- Assisted with alert state, hysteresis and recovery logic.
+- Generated automated test scripts and Docker configuration.
+- Helped prepare component documentation.
+
+Human verification:
+- Morad executed the implementation on Ubuntu VirtualBox.
+- Morad performed resource stress experiments.
+- Actual command outputs were used for debugging.
+- All 11 alert test assertions passed.
+- Ubuntu and Docker measurements were compared successfully
+  in normal monitoring conditions.
+
+Limitations:
+- Elevated CPU load validation requires further investigation.
+- Synthetic alert test fixtures are not experimental readings.
+- Cross-machine deployment and final team integration remain
+  subject to testing.
+

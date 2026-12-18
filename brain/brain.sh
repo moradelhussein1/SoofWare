@@ -58,6 +58,28 @@ if [ "${2:-}" = "--moving-average" ]; then
     exit 0
 fi
 
+# BRN-04: Linear trend mode
+if [ "${2:-}" = "--trend" ]; then
+    scriptDir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
+    window=${BRAIN_TREND_WINDOW:-12}
+
+    if [[ ! $window =~ ^[1-9][0-9]{0,3}$ ]]; then
+        echo "Error: Invalid trend window." >&2
+        exit 1
+    fi
+
+    trendNow=$(date -u -d "${BRAIN_REFERENCE_TIME:-now}" +%Y-%m-%dT%H:%M:%SZ) || exit 1
+
+    trendStats=$(
+        set -o pipefail
+        bash "$0" "$historyFile" --validate-only |
+        LC_ALL=C awk -F, -v window="$window" -v now="$trendNow" -f "$scriptDir/trend.awk"
+    ) || exit 1
+
+    printf "%s\n" "$trendStats"
+    exit 0
+fi
+
 checkFreshness=1
 case "${2:-}" in
     --validate-only) checkFreshness=0 ;;

@@ -36,6 +36,28 @@ if [ "${2:-}" = "--baseline" ]; then
     exit 0
 fi
 
+# BRN-03: Moving average mode
+if [ "${2:-}" = "--moving-average" ]; then
+    scriptDir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
+    window=${BRAIN_MA_WINDOW:-12}
+
+    if [[ ! $window =~ ^[1-9][0-9]{0,3}$ ]]; then
+        echo "Error: Invalid moving average window." >&2
+        exit 1
+    fi
+
+    movingNow=$(date -u -d "${BRAIN_REFERENCE_TIME:-now}" +%Y-%m-%dT%H:%M:%SZ) || exit 1
+
+    movingStats=$(
+        set -o pipefail
+        bash "$0" "$historyFile" --validate-only |
+        LC_ALL=C awk -F, -v window="$window" -v now="$movingNow" -f "$scriptDir/moving_average.awk"
+    ) || exit 1
+
+    printf "%s\n" "$movingStats"
+    exit 0
+fi
+
 checkFreshness=1
 case "${2:-}" in
     --validate-only) checkFreshness=0 ;;

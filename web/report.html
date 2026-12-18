@@ -1,0 +1,976 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SoofWare - System Report</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101A18;
+            color: #F2E9D8;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        section {
+            background: #1C2B26;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        h2 {
+            color: #34D399;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #52635B;
+            text-align: left;
+        }
+
+        th {
+            color: #34D399;
+        }
+
+        button, a {
+            display: inline-block;
+            background: #34D399;
+            color: #101A18;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .alert {
+            border-left: 4px solid #34D399;
+            padding: 12px;
+            margin: 10px 0;
+            background: #101A18;
+        }
+
+        .WARNING {
+            border-color: #FBBF24;
+        }
+
+        .CRITICAL {
+            border-color: #F87171;
+        }
+
+        svg {
+            width: 100%;
+        }
+
+        @media print {
+
+            body {
+                background: white;
+                color: black;
+            }
+
+            section, .alert {
+                background: white;
+                break-inside: avoid;
+            }
+
+            h2, th {
+                color: #065F46;
+            }
+
+            button, a {
+                display: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<main>
+
+    <header>
+
+    <h1>🐑 SoofWare System Report</h1>
+
+    <h2 lang="ar" dir="rtl">كشف الحساب</h2>
+
+    <p>Last 60 Minutes</p>
+
+    <p id="report-time"></p>
+
+    <a href="index.html">Back to Dashboard</a>
+
+    <button onclick="window.print()">
+        Print / Save PDF
+    </button>
+
+    <button onclick="exportCSV()">
+        Download CSV
+    </button>
+
+    <p id="export-status"></p>
+
+</header>
+
+
+    <!-- System Information -->
+
+    <section>
+
+        <h2>System Information</h2>
+
+        <p id="hostname">Hostname: N/A</p>
+
+        <p id="username">Username: N/A</p>
+
+        <p id="coverage">Monitoring coverage: N/A</p>
+
+        <p id="report-status">Loading report...</p>
+
+    </section>
+
+
+    <!-- Metrics Summary -->
+
+    <section>
+
+        <h2>Metrics Summary</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Average</th>
+                    <th>Maximum</th>
+                    <th>Minimum</th>
+                </tr>
+            </thead>
+
+            <tbody id="summary"></tbody>
+
+        </table>
+
+    </section>
+
+
+    <!-- Historical Chart -->
+
+    <section>
+
+        <h2>Historical Performance</h2>
+
+        <p style="color:#34D399">● CPU Usage</p>
+
+        <p style="color:#FBBF24">● RAM Usage</p>
+
+        <svg viewBox="0 0 600 240">
+
+            <g stroke="#52635B">
+
+                <line x1="45" y1="20" x2="580" y2="20"/>
+                <line x1="45" y1="65" x2="580" y2="65"/>
+                <line x1="45" y1="110" x2="580" y2="110"/>
+                <line x1="45" y1="155" x2="580" y2="155"/>
+                <line x1="45" y1="200" x2="580" y2="200"/>
+
+            </g>
+
+            <g fill="#808080" font-size="12">
+
+                <text x="5" y="24">100%</text>
+                <text x="10" y="69">75%</text>
+                <text x="10" y="114">50%</text>
+                <text x="10" y="159">25%</text>
+                <text x="15" y="204">0%</text>
+
+                <text x="45" y="225">60 min ago</text>
+                <text x="280" y="225">30 min ago</text>
+                <text x="550" y="225">Now</text>
+
+            </g>
+
+            <path id="report-cpu"
+                  fill="none"
+                  stroke="#34D399"
+                  stroke-width="3"/>
+
+            <path id="report-ram"
+                  fill="none"
+                  stroke="#FBBF24"
+                  stroke-width="3"/>
+
+        </svg>
+
+    </section>
+
+
+    <!-- Health Score -->
+
+    <section>
+
+        <h2>Health Score</h2>
+
+        <p id="average-health">
+            Historical average: N/A
+        </p>
+
+        <p id="current-health">
+            Current health score: N/A
+        </p>
+
+    </section>
+
+
+    <!-- Mood Distribution -->
+
+    <section>
+
+        <h2>Mood Distribution</h2>
+
+        <p>Historical resource moods only.</p>
+
+        <div id="mood-summary">N/A</div>
+
+        <p>
+            Full historical mood distribution is unavailable
+            under the current data contract.
+        </p>
+
+    </section>
+
+
+    <!-- Alerts -->
+
+    <section>
+
+        <h2>System Alerts</h2>
+
+        <div id="system-alerts">Loading...</div>
+
+    </section>
+
+    <section>
+
+        <h2>Security Events</h2>
+
+        <div id="security-alerts">Loading...</div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+    const now = Date.now();
+
+    const start = now - 3600000;
+
+    document.getElementById("report-time").textContent =
+        "Generated: " + new Date(now).toLocaleString();
+
+
+    /* Read Files */
+
+    async function readFile(path) {
+
+        const response = await fetch(
+            path, { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Data unavailable");
+        }
+
+        return response.text();
+
+    }
+
+
+    /* Read CSV Fields */
+
+    function parseLine(line) {
+
+        const fields = [];
+
+        let field = "";
+        let quoted = false;
+
+        for (let i = 0; i < line.length; i++) {
+
+            const char = line[i];
+
+            if (char === '"') {
+
+                if (quoted && line[i + 1] === '"') {
+
+                    field += '"';
+                    i++;
+
+                } else {
+
+                    quoted = !quoted;
+
+                }
+
+            } else if (char === "," && !quoted) {
+
+                fields.push(field);
+                field = "";
+
+            } else {
+
+                field += char;
+
+            }
+
+        }
+
+        fields.push(field);
+
+        return quoted ? [] : fields;
+
+    }
+
+
+    /* Validate Numbers */
+
+    function numberValue(value) {
+
+        if (value == null || String(value).trim() === "") {
+            return null;
+        }
+
+        const number = Number(value);
+
+        return Number.isFinite(number)
+            ? number : null;
+
+    }
+
+
+    /* Read Last-Hour Measurements */
+
+    async function readHistory() {
+
+        const text = await readFile("../data/history.csv");
+
+        const lines = text.trim().split(/\r?\n/);
+
+        const headers = parseLine(lines.shift());
+
+        if (!headers.includes("timestamp")) {
+            throw new Error("Invalid CSV format");
+        }
+
+        const records = [];
+
+        lines.forEach(function(line) {
+
+            const values = parseLine(line);
+
+            if (values.length !== headers.length) {
+                return;
+            }
+
+            const record = {};
+
+            headers.forEach(function(header, index) {
+
+                record[header] = values[index];
+
+            });
+
+            record.time = Date.parse(record.timestamp);
+
+            if (Number.isFinite(record.time)
+                && record.time >= start
+                && record.time <= now) {
+
+                records.push(record);
+
+            }
+
+        });
+
+        return records.sort((a, b) => a.time - b.time);
+
+    }
+
+
+    /* Metrics Summary */
+
+    function displaySummary(records) {
+
+        const metrics = [
+
+            ["CPU Usage", "cpu_percent", "%"],
+            ["RAM Usage", "ram_percent", "%"],
+            ["Disk Free Space", "disk_free_percent", "%"],
+            ["Network Download", "network_rx_bps", " B/s"],
+            ["Network Upload", "network_tx_bps", " B/s"],
+            ["Temperature", "temperature_c", " °C"],
+            ["Swap Usage", "swap_percent", "%"],
+            ["Zombie Processes", "zombie_count", ""],
+            ["Load Average", "load_1m", ""]
+
+        ];
+
+        const table = document.getElementById("summary");
+
+        table.replaceChildren();
+
+        metrics.forEach(function([name, key, unit]) {
+
+            const values = records.map(
+                record => numberValue(record[key])
+            ).filter(value => value !== null
+                && (unit !== "%"
+                    || (value >= 0 && value <= 100)));
+
+            let average = "N/A";
+            let maximum = "N/A";
+            let minimum = "N/A";
+
+            if (values.length > 0) {
+
+                average = (
+                    values.reduce((a, b) => a + b, 0)
+                    / values.length
+                ).toFixed(2) + unit;
+
+                maximum = Math.max(...values)
+                    .toFixed(2) + unit;
+
+                minimum = Math.min(...values)
+                    .toFixed(2) + unit;
+
+            }
+
+            const row = document.createElement("tr");
+
+            [name, average, maximum, minimum]
+                .forEach(function(value) {
+
+                    const cell = document.createElement("td");
+
+                    cell.textContent = value;
+
+                    row.appendChild(cell);
+
+                });
+
+            table.appendChild(row);
+
+        });
+
+    }
+
+
+    /* Draw Historical Chart */
+
+    function drawChart(records, key, id) {
+
+        let path = "";
+
+        let previousTime = null;
+
+        records.forEach(function(record) {
+
+            const value = numberValue(record[key]);
+
+            if (value === null || value < 0 || value > 100) {
+
+                previousTime = null;
+
+                return;
+
+            }
+
+            const x = 45
+                + ((record.time - start) / 3600000) * 535;
+
+            const y = 200 - value * 1.8;
+
+            const command = previousTime === null
+                || record.time - previousTime > 10000
+                    ? "M" : "L";
+
+            path += command + x + " " + y + " ";
+
+            previousTime = record.time;
+
+        });
+
+        document.getElementById(id)
+            .setAttribute("d", path);
+
+    }
+
+
+    /* Historical Resource Mood */
+
+    function resourceMood(record, limits) {
+
+        const cpu = numberValue(record.cpu_percent);
+        const ram = numberValue(record.ram_percent);
+        const disk = numberValue(record.disk_free_percent);
+        const temp = numberValue(record.temperature_c);
+        const zombies = numberValue(record.zombie_count);
+        const swap = numberValue(record.swap_percent);
+        const cores = numberValue(record.cpu_cores);
+        const load = numberValue(record.load_1m);
+
+        const normalizedLoad =
+            cores !== null && cores > 0 && load !== null
+                ? load / cores : null;
+
+        if ((temp !== null && temp >= limits.temperature_warning)
+            || (temp === null && zombies !== null
+                && zombies >= limits.zombie_warning)) {
+
+            return "FEVERISH";
+
+        }
+
+        if (disk !== null && disk <= limits.disk_free_warning) {
+
+            return "HUNGRY";
+
+        }
+
+        if ((cpu !== null && cpu >= limits.cpu_warning)
+            || (ram !== null && ram >= limits.ram_warning)
+            || (swap !== null && swap >= limits.swap_warning)
+            || (normalizedLoad !== null
+                && normalizedLoad >= limits.load_warning)) {
+
+            return "TIRED";
+
+        }
+
+        if ([cpu, ram, disk, swap, normalizedLoad]
+            .every(value => value !== null)
+            && (temp !== null || zombies !== null)) {
+
+            return "HAPPY";
+
+        }
+
+        return "UNAVAILABLE";
+
+    }
+
+
+    async function displayMoodSummary(records) {
+
+        const container =
+            document.getElementById("mood-summary");
+
+        try {
+
+            if (records.length === 0) {
+                throw new Error("No historical data");
+            }
+
+            const limits = JSON.parse(
+                await readFile("../config/thresholds.json")
+            );
+
+            const required = [
+                "cpu_warning", "ram_warning",
+                "disk_free_warning", "temperature_warning",
+                "zombie_warning", "swap_warning", "load_warning"
+            ];
+
+            if (!required.every(key =>
+                Number.isFinite(limits[key]))) {
+
+                throw new Error("Thresholds unavailable");
+
+            }
+
+            const counts = {
+                HAPPY: 0,
+                TIRED: 0,
+                HUNGRY: 0,
+                FEVERISH: 0,
+                UNAVAILABLE: 0
+            };
+
+            records.forEach(function(record) {
+
+                counts[resourceMood(record, limits)]++;
+
+            });
+
+            container.replaceChildren();
+
+            Object.entries(counts).forEach(function([mood, count]) {
+
+                const item = document.createElement("p");
+
+                item.textContent = mood + ": "
+                    + (count / records.length * 100).toFixed(1)
+                    + "% of recorded samples";
+
+                container.appendChild(item);
+
+            });
+
+        } catch (error) {
+
+            container.textContent = error.message;
+
+        }
+
+    }
+
+
+    /* Display Current Health Score */
+
+    async function loadHealth() {
+
+        try {
+
+            const data = JSON.parse(
+                await readFile("../data/analytics.json")
+            );
+
+            const age = now - Date.parse(data.timestamp);
+
+            if (Number.isFinite(age)
+                && age >= 0 && age <= 90000
+                && Number.isFinite(data.health_score)
+                && data.health_score >= 0
+                && data.health_score <= 100) {
+
+                document.getElementById("current-health")
+                    .textContent =
+                        "Current health score: "
+                        + data.health_score + "%";
+
+            }
+
+        } catch (error) {
+
+            // Leave unavailable health data as N/A.
+
+        }
+
+    }
+
+
+    /* Display Last-Hour Alerts */
+
+    async function loadReportAlerts(file, id) {
+
+        const container = document.getElementById(id);
+
+        try {
+
+            const text = await readFile("../data/" + file);
+
+            const alerts = [];
+
+            let invalidRecords = 0;
+
+            text.split(/\r?\n/).forEach(function(line) {
+
+                if (line.trim() === "") {
+                    return;
+                }
+
+                try {
+
+                    const alert = JSON.parse(line);
+
+                    const time = Date.parse(alert.timestamp);
+
+                    if (!Number.isFinite(time)) {
+
+                        invalidRecords++;
+
+                    } else if (time >= start && time <= now) {
+
+                        alerts.push(alert);
+
+                    }
+
+                } catch (error) {
+
+                    invalidRecords++;
+
+                }
+
+            });
+
+            alerts.sort(
+                (a, b) => Date.parse(b.timestamp)
+                    - Date.parse(a.timestamp)
+            );
+
+            container.replaceChildren();
+
+            if (alerts.length === 0) {
+
+                container.textContent =
+                    "No recorded events in the last hour.";
+
+            }
+
+            alerts.forEach(function(alert) {
+
+                const item = document.createElement("div");
+
+                item.className = "alert";
+
+                if (["WARNING", "CRITICAL"]
+                    .includes(alert.severity)) {
+
+                    item.classList.add(alert.severity);
+
+                }
+
+                item.textContent =
+                    new Date(alert.timestamp).toLocaleString()
+                    + " | " + (alert.severity ?? "N/A")
+                    + " | " + (alert.event ?? "Unknown")
+                    + " | " + (alert.message ?? "")
+                    + " | Source: " + (alert.source ?? "N/A")
+                    + " | Value: " + (alert.value ?? "N/A")
+                    + " | Threshold: " + (alert.threshold ?? "N/A");
+
+                container.appendChild(item);
+
+            });
+
+            if (invalidRecords > 0) {
+
+                const note = document.createElement("p");
+
+                note.textContent =
+                    "Unreadable records: " + invalidRecords;
+
+                container.appendChild(note);
+
+            }
+
+        } catch (error) {
+
+            container.textContent = "Data unavailable";
+
+        }
+
+    }
+
+
+    /* Generate Complete Report */
+
+    async function generateReport() {
+
+        displaySummary([]);
+
+        try {
+
+            const records = await readHistory();
+
+            if (records.length === 0) {
+
+                throw new Error("No records from the last hour");
+
+            }
+
+            const latest = records[records.length - 1];
+
+            document.getElementById("hostname").textContent =
+                "Hostname: " + (latest.hostname || "N/A");
+
+            document.getElementById("username").textContent =
+                "Username: " + (latest.username || "N/A");
+
+            const slots = new Set(
+                records.map(record => Math.min(719,
+                    Math.floor((record.time - start) / 5000)))
+            );
+
+            document.getElementById("coverage").textContent =
+                "Monitoring coverage: "
+                + (slots.size / 720 * 100).toFixed(1)
+                + "% of expected five-second intervals";
+
+            document.getElementById("report-status").textContent =
+                records.length + " recorded measurements";
+
+            displaySummary(records);
+
+            drawChart(records, "cpu_percent", "report-cpu");
+
+            drawChart(records, "ram_percent", "report-ram");
+
+            await displayMoodSummary(records);
+
+        } catch (error) {
+
+            document.getElementById("report-status")
+                .textContent = error.message;
+
+        }
+
+        await Promise.all([
+            loadHealth(),
+            loadReportAlerts("alerts.log", "system-alerts"),
+            loadReportAlerts("guard_alerts.log", "security-alerts")
+        ]);
+
+    }
+
+
+/* Export Historical Data as CSV */
+
+async function exportCSV() {
+
+    const status =
+        document.getElementById("export-status");
+
+    status.textContent = "Preparing CSV...";
+
+    try {
+
+        const records = await readHistory();
+
+        if (records.length === 0) {
+
+            throw new Error("No historical data to export");
+
+        }
+
+        const headers = [
+            "timestamp",
+            "hostname",
+            "username",
+            "cpu_percent",
+            "ram_percent",
+            "disk_free_percent",
+            "load_1m",
+            "load_5m",
+            "load_15m",
+            "network_rx_bps",
+            "network_tx_bps",
+            "temperature_c",
+            "zombie_count",
+            "swap_percent",
+            "uptime_seconds",
+            "cpu_cores",
+            "total_processes",
+            "running_processes",
+            "logged_in_users"
+        ];
+
+        const rows = records.map(function(record) {
+
+            return headers.map(function(header) {
+
+                let value = String(record[header] ?? "");
+
+                // Protect text fields in spreadsheet applications
+
+                if (["hostname", "username"].includes(header)
+                    && /^\s*[=+\-@]/.test(value)) {
+
+                    value = "'" + value;
+
+                }
+
+                return '"' + value.replace(/"/g, '""') + '"';
+
+            }).join(",");
+
+        });
+
+        const csv = [
+            headers.join(","),
+            ...rows
+        ].join("\r\n");
+
+        const blob = new Blob(
+            ["\uFEFF", csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "SoofWare_Last_Hour_"
+            + new Date(now).toISOString()
+                .replace(/[:.]/g, "-")
+            + ".csv";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(function() {
+
+            URL.revokeObjectURL(url);
+
+        }, 1000);
+
+        status.textContent =
+            records.length + " measurements exported";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+
+    }
+
+}
+    generateReport();
+
+</script>
+
+</body>
+</html>

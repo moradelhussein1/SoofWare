@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoofWare</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>SoofWare</h1>
+
+        <p lang="ar" dir="rtl">
+            إحنا مش بنراقب السيستم، إحنا بنراعيه.
+        </p>
+
+        <button id="theme-toggle" type="button">
+            ☀️ Light Mode
+        </button>
+
+        <p id="time-greeting" lang="ar" dir="rtl"></p>
+
+        <button id="sound-toggle" type="button" aria-pressed="false">
+            🔇 Enable Sound
+        </button>
+
+        <a href="report.html" target="_blank" rel="noopener"
+           style="display:inline-block;
+                  background:#34D399;
+                  color:#101A18;
+                  padding:12px 20px;
+                  border-radius:8px;
+                  text-decoration:none;
+                  font-weight:bold;
+                  margin:10px;">
+
+            📋 System Report - كشف الحساب
+
+        </a>
+
+    </header>
+
+    <main>
+
+        <!-- RAMbo Character -->
+
+        <section class="rambo-card">
+
+            <div class="sheep">
+
+                <svg viewBox="0 0 160 150" width="160"
+                     role="img" aria-label="RAMbo">
+
+                    <!-- Sheep Wool -->
+
+                    <g fill="#F2E9D8">
+                        <circle cx="80" cy="35" r="28"/>
+                        <circle cx="45" cy="45" r="28"/>
+                        <circle cx="115" cy="45" r="28"/>
+                        <circle cx="30" cy="78" r="25"/>
+                        <circle cx="130" cy="78" r="25"/>
+                        <circle cx="50" cy="110" r="28"/>
+                        <circle cx="110" cy="110" r="28"/>
+                        <circle cx="80" cy="120" r="25"/>
+                    </g>
+
+                    <!-- Ears -->
+
+                    <ellipse cx="35" cy="65" rx="22" ry="11"
+                        fill="#756E60"
+                        transform="rotate(-25 35 65)"/>
+
+                    <ellipse cx="125" cy="65" rx="22" ry="11"
+                        fill="#756E60"
+                        transform="rotate(25 125 65)"/>
+
+                    <!-- Face -->
+
+                    <ellipse cx="80" cy="83" rx="40" ry="44"
+                        fill="#303A34"/>
+
+                    <!-- Hair -->
+
+                    <g fill="#F2E9D8">
+                        <circle cx="55" cy="43" r="20"/>
+                        <circle cx="80" cy="38" r="23"/>
+                        <circle cx="105" cy="43" r="20"/>
+                    </g>
+
+                    <!-- Facial Expression -->
+
+                    <g id="expression" fill="none"
+                        stroke="#A1A1AA" stroke-width="3"
+                        stroke-linecap="round">
+
+                        <path d="M57 81 L69 81"/>
+                        <path d="M91 81 L103 81"/>
+                        <path d="M73 103 L87 103"/>
+
+                    </g>
+
+                </svg>
+
+            </div>
+
+            <h2>RAMbo</h2>
+
+            <h3 id="mood">Monitoring unavailable</h3>
+
+            <p id="dialogue" lang="ar" dir="rtl"></p>
+
+            <p id="connection-status">
+                Waiting for monitoring data
+            </p>
+
+        </section>
+
+
+        <!-- System Metrics -->
+
+        <section class="metrics">
+
+            <div class="metric-card">
+                <h3>CPU Usage</h3>
+                <p lang="ar" dir="rtl">المعالج عامل إيه؟</p>
+                <strong id="cpu">N/A</strong>
+            </div>
+
+            <div class="metric-card">
+                <h3>RAM Usage</h3>
+                <p lang="ar" dir="rtl">الرامات مستحملة؟</p>
+                <strong id="ram">N/A</strong>
+            </div>
+
+            <div class="metric-card">
+                <h3>Disk Usage</h3>
+                <p lang="ar" dir="rtl">فاضل مكان للبرسيم؟</p>
+                <strong id="disk">N/A</strong>
+            </div>
+
+            <div class="metric-card">
+                <h3>CPU Temperature</h3>
+                <p lang="ar" dir="rtl">أنا سخن؟</p>
+                <strong id="temperature">N/A</strong>
+            </div>
+
+            <div class="metric-card">
+                <h3>Zombie Processes</h3>
+                <p lang="ar" dir="rtl">مين خلص شغل ولسه قاعد؟</p>
+                <strong id="zombies">N/A</strong>
+            </div>
+
+            <div class="metric-card">
+                <h3>Network Activity</h3>
+                <p lang="ar" dir="rtl">مين ساحب النت؟</p>
+                <strong id="network">N/A</strong>
+            </div>
+
+        </section>
+
+
+        <!-- Top Processes -->
+
+        <section class="processes">
+
+            <div class="process-card">
+
+                <h2>Top CPU Processes</h2>
+
+                <p lang="ar" dir="rtl">
+                    مين هادد حيل المعالج؟
+                </p>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Process</th>
+                            <th>CPU %</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="top-cpu"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="process-card">
+
+                <h2>Top RAM Processes</h2>
+
+                <p lang="ar" dir="rtl">
+                    مين واكل الرامات؟
+                </p>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Process</th>
+                            <th>RAM %</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="top-ram"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <p id="process-status">
+            Waiting for process data
+        </p>
+
+
+        <!-- Historical Charts -->
+
+        <section class="chart-card">
+
+            <h2>System Performance</h2>
+
+            <p>CPU and RAM - Last 60 Minutes</p>
+
+            <div class="chart-legend">
+                <span class="cpu-label">● CPU Usage</span>
+                <span class="ram-label">● RAM Usage</span>
+            </div>
+
+            <svg viewBox="0 0 600 240" id="history-chart">
+
+                <g stroke="#52635B" stroke-width="1">
+
+                    <line x1="45" y1="20" x2="580" y2="20"/>
+                    <line x1="45" y1="65" x2="580" y2="65"/>
+                    <line x1="45" y1="110" x2="580" y2="110"/>
+                    <line x1="45" y1="155" x2="580" y2="155"/>
+                    <line x1="45" y1="200" x2="580" y2="200"/>
+
+                </g>
+
+                <g fill="#BCC9C2" font-size="12">
+
+                    <text x="5" y="24">100%</text>
+                    <text x="10" y="69">75%</text>
+                    <text x="10" y="114">50%</text>
+                    <text x="10" y="159">25%</text>
+                    <text x="15" y="204">0%</text>
+
+                    <text x="45" y="225">60 min ago</text>
+                    <text x="280" y="225">30 min ago</text>
+                    <text x="550" y="225">Now</text>
+
+                </g>
+
+                <path id="cpu-line"
+                      fill="none"
+                      stroke="#34D399"
+                      stroke-width="3"
+                      stroke-linecap="round"/>
+
+                <path id="ram-line"
+                      fill="none"
+                      stroke="#FBBF24"
+                      stroke-width="3"
+                      stroke-linecap="round"/>
+
+            </svg>
+
+            <p id="chart-status">
+                Waiting for historical data
+            </p>
+
+        </section>
+
+
+        <!-- Recent Alerts -->
+
+        <section class="alerts-card">
+
+            <h2>Recent Alerts</h2>
+
+            <p lang="ar" dir="rtl">إيه اللي حصل؟</p>
+
+            <div id="alerts-list"></div>
+
+            <p id="alerts-status">
+                Waiting for alerts
+            </p>
+
+        </section>
+
+
+        <!-- Brain Section -->
+
+        <section class="brain-section">
+
+            <div class="brain-card">
+
+                <h2>Brain - المخ</h2>
+
+                <p>30-Minute Prediction</p>
+
+                <h3 id="predicted-mood">N/A</h3>
+
+                <p id="risk-level">Risk Level: N/A</p>
+
+                <p id="prediction-metric">Metric: N/A</p>
+
+                <p id="current-value">Current Value: N/A</p>
+
+                <p id="predicted-value">Predicted Value: N/A</p>
+
+                <p id="prediction-reason">
+                    Waiting for Brain data
+                </p>
+
+            </div>
+
+            <div class="brain-card">
+
+                <h2>Health Score</h2>
+
+                <p lang="ar" dir="rtl">
+                    أنا عايش بنسبة كام؟
+                </p>
+
+                <div id="health-score">N/A</div>
+
+                <div class="health-bar">
+
+                    <div id="health-progress"></div>
+
+                </div>
+
+                <p id="health-status">
+                    Waiting for analytics
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Weekly Memory and Achievements -->
+
+        <section class="memory-section">
+
+            <div class="memory-card">
+
+                <h2>Weekly Memory</h2>
+
+                <p lang="ar" dir="rtl">
+                    أيام ما يعلم بيها إلا ربنا
+                </p>
+
+                <h3>Worst Day</h3>
+
+                <h2 id="worst-day">N/A</h2>
+
+                <p id="worst-score">Health Score: N/A</p>
+
+                <p id="worst-reason">
+                    Waiting for weekly data
+                </p>
+
+            </div>
+
+            <div class="memory-card">
+
+                <h2>Achievements</h2>
+
+                <p lang="ar" dir="rtl">شهادات التقدير</p>
+
+                <div id="achievements-list"></div>
+
+                <p id="achievements-status">
+                    Waiting for achievement data
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Additional System Metrics -->
+
+        <section class="metrics">
+
+            <div class="metric-card">
+
+                <h3>Load Average (1 / 5 / 15 min)</h3>
+
+                <p lang="ar" dir="rtl">الدنيا زحمة؟</p>
+
+                <strong id="load-average">N/A</strong>
+
+            </div>
+
+            <div class="metric-card">
+
+                <h3>System Uptime</h3>
+
+                <p lang="ar" dir="rtl">بقالي صاحي قد إيه؟</p>
+
+                <strong id="uptime">N/A</strong>
+
+            </div>
+
+            <div class="metric-card">
+
+                <h3>Swap Usage</h3>
+
+                <p lang="ar" dir="rtl">بدأنا نستلف ولا إيه؟</p>
+
+                <strong id="swap">N/A</strong>
+
+            </div>
+
+            <div class="metric-card">
+
+                <h3>CPU Cores</h3>
+
+                <p lang="ar" dir="rtl">إحنا كام واحد في الشغل؟</p>
+
+                <strong id="cores">N/A</strong>
+
+            </div>
+
+            <div class="metric-card">
+
+                <h3>Total Processes</h3>
+
+                <p lang="ar" dir="rtl">كام واحد شغال عندنا؟</p>
+
+                <strong id="total-processes">N/A</strong>
+
+            </div>
+
+            <div class="metric-card">
+
+                <h3>Running Processes</h3>
+
+                <p lang="ar" dir="rtl">مين صاحي دلوقتي؟</p>
+
+                <strong id="running-processes">N/A</strong>
+
+            </div>
+
+            <div class="metric-card">
+
+                <h3>Logged-in Users</h3>
+
+                <p lang="ar" dir="rtl">مين معانا في القعدة؟</p>
+
+                <strong id="logged-users">N/A</strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- Guard Dog -->
+
+        <section class="guard-card">
+
+            <h2>Guard Dog - شيخ الغفر</h2>
+
+            <h3 id="guard-status" class="guard-UNAVAILABLE">
+                UNAVAILABLE
+            </h3>
+
+            <p id="active-threats">
+                Active Anomalies: N/A
+            </p>
+
+            <div class="guard-check">
+
+                <span>Failed Logins</span>
+
+                <strong id="guard-logins"
+                        class="guard-UNAVAILABLE">
+                    UNAVAILABLE
+                </strong>
+
+            </div>
+
+            <div class="guard-check">
+
+                <span>Listening Ports</span>
+
+                <strong id="guard-ports"
+                        class="guard-UNAVAILABLE">
+                    UNAVAILABLE
+                </strong>
+
+            </div>
+
+            <div class="guard-check">
+
+                <span>Suspicious Processes</span>
+
+                <strong id="guard-processes"
+                        class="guard-UNAVAILABLE">
+                    UNAVAILABLE
+                </strong>
+
+            </div>
+
+            <div class="guard-check">
+
+                <span>File Integrity</span>
+
+                <strong id="guard-files"
+                        class="guard-UNAVAILABLE">
+                    UNAVAILABLE
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- Historical Mood Timeline -->
+
+        <section class="timeline-card">
+
+            <h2>Mood History</h2>
+
+            <p lang="ar" dir="rtl">يوميات خروف</p>
+
+            <h3>Historical Resource Moods</h3>
+
+            <div id="resource-timeline" class="timeline"></div>
+
+            <h3>Observed RAMbo Moods</h3>
+
+            <div id="live-timeline" class="timeline"></div>
+
+            <div class="timeline-labels">
+
+                <span>60 min ago</span>
+
+                <span>30 min ago</span>
+
+                <span>Now</span>
+
+            </div>
+
+            <div id="timeline-legend"></div>
+
+            <p id="timeline-status">
+                Waiting for historical data
+            </p>
+
+            <p>Grey = unavailable data</p>
+
+        </section>
+
+
+        <!-- Hidden RAMbo Moods -->
+
+        <section class="mood-list" style="display:none;">
+
+            <span id="HAPPY">HAPPY</span>
+
+            <span id="TIRED">TIRED</span>
+
+            <span id="HUNGRY">HUNGRY</span>
+
+            <span id="FEVERISH">FEVERISH</span>
+
+            <span id="SCARED">SCARED</span>
+
+            <span id="WORRIED">WORRIED</span>
+
+            <span id="SLEEPING">SLEEPING</span>
+
+        </section>
+
+    </main>
+
+
+    <!-- JavaScript Files -->
+
+    <script src="js/messages.js"></script>
+    <script src="js/moods.js"></script>
+    <script src="js/system.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/processes.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/brain.js"></script>
+    <script src="js/memory.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/reactions.js"></script>
+    <script src="js/timeline.js"></script>
+
+</body>
+</html>

@@ -282,3 +282,89 @@ All nine listed synthetic test checks produced the expected results.
 - Some baseline assertions check values without matching metric names.
 - Risk mapping and nullable-field decisions require team confirmation.
 - Analytics features remain outside the current scope.
+
+## BRN-08 - System Health Score
+
+### AI Assistance
+- Assisted with designing the weighted health score formula.
+- Assisted with implementing metric classification using AWK.
+- Suggested dynamic threshold loading using jq.
+- Assisted with handling missing, invalid and stale readings.
+- Suggested automated tests and expected results.
+- Corrected AWK function call syntax.
+
+### Implementation
+- Created brain/health_score.awk.
+- Created brain/health_current.awk.
+- Created brain/health_score.sh.
+- Created tests/brain/run_health_tests.sh.
+- Reused existing historical data validation.
+- Loaded thresholds dynamically from config/thresholds.json.
+- Added support for quoted timestamps.
+- Selected the latest valid and fresh historical reading.
+- Added monitoring coverage and health status reporting.
+
+### Health Score Formula
+
+Health Score = (Earned Weight / Available Weight) * 100
+
+Metric weights:
+- CPU usage: 25
+- RAM usage: 20
+- Disk free space: 20
+- Temperature: 15
+- Normalized load: 10
+- Swap usage: 5
+- Zombie processes: 5
+
+Metric classification:
+- Normal: full metric weight.
+- Warning: half metric weight.
+- Critical: zero metric weight.
+- Unavailable: excluded from available weight.
+
+Normalized load = load_1m / cpu_cores
+
+### Configuration
+- BRAIN_THRESHOLDS_FILE: threshold configuration path.
+- BRAIN_MIN_HEALTH_COVERAGE: minimum coverage, default 60%.
+- BRAIN_STALE_SECONDS: freshness limit, default 15 seconds.
+- BRAIN_REFERENCE_TIME: optional reference time for testing.
+
+### Verification Results
+- Healthy system: PASS.
+- Warning and critical boundaries: PASS.
+- Low disk space boundaries: PASS.
+- Missing temperature: PASS.
+- Insufficient coverage: PASS.
+- Stale readings: PASS.
+- Invalid numeric values: PASS.
+- Quoted timestamps: PASS.
+- Normalized load: PASS.
+- Missing history: PASS.
+- Dynamic thresholds: PASS.
+- Future timestamps: PASS.
+- Latest reading selection: PASS.
+- Zero CPU cores: PASS.
+- Missing primary metrics: PASS.
+
+### Final Results
+- Health score checks passed: 27
+- Health score checks failed: 0
+- Previous Brain checks passed: 77
+- Previous Brain checks failed: 0
+- Total verification checks: 104
+
+### Decisions and Limitations
+- Accepted AI assistance for metric classification and weighted scoring.
+- Modified generated AWK code to correct syntax errors.
+- Missing metrics are excluded instead of being treated as healthy.
+- Partial monitoring coverage is reported separately from the score.
+- Minimum monitoring coverage defaults to 60%.
+- The updated metric weights and minimum coverage require team confirmation.
+- Existing validation requires usable CPU, RAM or disk measurements.
+- All verification used synthetic CSV data.
+- Live Collector integration remains pending.
+- Dashboard coverage display requires coordination with the Web team.
+- Analytics JSON integration will be implemented in BRN-11.
+- No runtime data files were modified or committed.

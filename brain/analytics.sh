@@ -7,11 +7,27 @@ set -euo pipefail
 scriptDir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 historyFile="${1:-$scriptDir/../data/history.csv}"
+outputFile="${2:-$scriptDir/../data/analytics.json}"
+outputDir=$(dirname -- "$outputFile")
+mkdir -p -- "$outputDir"
+tempFile=$(mktemp "$outputDir/.analytics.XXXXXX")
+snapshotDir=""
+trap 'rm -f -- "$tempFile"; if [ -n "$snapshotDir" ]; then rm -rf -- "$snapshotDir"; fi' EXIT
 
 timestamp=$(date -u -d "${BRAIN_REFERENCE_TIME:-now}" +%Y-%m-%dT%H:%M:%SZ)
 
 export BRAIN_REFERENCE_TIME="$timestamp"
 export LC_ALL=C
+
+# Use one historical snapshot for all analytics components
+snapshotDir=$(mktemp -d)
+snapshotFile="$snapshotDir/history.csv"
+
+if [ -r "$historyFile" ] && [ -s "$historyFile" ]; then
+    cp -- "$historyFile" "$snapshotFile"
+fi
+
+historyFile="$snapshotFile"
 
 # Extract a named field from analysis output
 extractField() {
@@ -137,7 +153,7 @@ achievementsJson=$(printf '%s\n' "$achievementRecords" |
 
 # Generate analytics JSON
 
-jq -n \
+jq -n > "$tempFile" \
     --arg timestamp "$timestamp" \
     --argjson healthScore "$healthScore" \
     --arg worstDay "$worstDay" \
@@ -159,3 +175,20 @@ jq -n \
         },
         achievements: $achievements
     }'
+
+# Validate analytics before publishing
+
+if ! jq -e -f "$scriptDir/validate_analytics.jq" "$tempFile" > /dev/null; then
+    echo "Error: Analytics JSON validation failed." >&2
+    exit 1
+fi
+
+# Allow the dashboard to read the generated JSON
+
+chmod 644 "$tempFile"
+
+# Atomically publish analytics JSON
+
+mv -fT -- "$tempFile" "$outputFile"
+
+echo "Analytics saved to: $outputFile"

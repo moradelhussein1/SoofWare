@@ -368,3 +368,69 @@ Normalized load = load_1m / cpu_cores
 - Dashboard coverage display requires coordination with the Web team.
 - Analytics JSON integration will be implemented in BRN-11.
 - No runtime data files were modified or committed.
+
+## BRN-09 - Weekly Memory
+
+### AI Assistance
+AI was used to assist with the design, implementation,
+testing, and debugging of the weekly memory feature.
+
+### Implementation
+- Analyze historical records from the last 168 hours.
+- Group readings by UTC calendar date.
+- Reuse BRN-08 weighted health score functions.
+- Calculate average daily health scores.
+- Identify the day with the lowest eligible health score.
+- Identify the metric contributing most to health loss.
+- Calculate temporal monitoring coverage.
+- Exclude days with insufficient monitoring coverage.
+- Distinguish complete, partial, and insufficient history.
+- Prevent duplicate monitoring slots from affecting averages.
+- Support quoted timestamps and historical CSV validation.
+
+### Accepted AI Suggestions
+- Reusing existing health score functions.
+- Using unique monitoring slots to calculate coverage.
+- Using weighted metric penalties to explain the worst day.
+- Generating synthetic historical data for automated testing.
+
+### Modified AI Suggestions
+- Adjusted coverage calculations for partial calendar days.
+- Updated complete-week detection using expected monitoring slots.
+- Excluded duplicate slots from daily score calculations.
+- Used configurable coverage thresholds.
+
+### Rejected Approaches
+- Treating missing readings as healthy measurements.
+- Selecting a worst day from insufficient monitoring data.
+- Counting duplicate readings as additional monitoring coverage.
+- Fabricating historical scores for missing days.
+
+### Implementation Decisions
+- Rolling weekly window: 168 hours.
+- Calendar grouping: UTC.
+- Default collection interval: 5 seconds.
+- Default minimum daily monitoring coverage: 80%.
+- Default minimum metric coverage: 60%.
+- First valid reading is retained per monitoring slot.
+- Equal daily scores are resolved using the earliest date.
+- Equal metric penalties are resolved alphabetically.
+- A complete week requires all expected monitoring slots.
+
+### Verification
+- BRN-01 to BRN-07: 77/77 checks passed.
+- BRN-08: 27/27 checks passed.
+- BRN-09: 30/30 checks passed.
+- Total: 134/134 checks passed.
+- Bash syntax validation passed.
+
+### Limitations and Pending Integration
+- Coverage thresholds require team confirmation.
+- Testing was performed using synthetic historical records.
+- Live Collector integration remains to be verified.
+- The rolling window may span eight UTC calendar dates.
+- Historical validation requires usable CPU, RAM, or disk data.
+- Weekly status is currently reported through text output.
+- Publishing analytics.json is deferred to BRN-11.
+- No Collector, Web, or existing prediction files were modified.
+- No runtime data files are included in the commit.

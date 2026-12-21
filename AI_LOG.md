@@ -547,3 +547,46 @@ and Achievements into a unified analytics JSON file.
 - The history snapshot ensures consistent input between
   analytics components but does not lock Collector writes.
 
+
+## BRN-12 - Comprehensive Automated Testing
+
+### AI Assistance
+AI assisted with reviewing existing test coverage,
+adding missing integration tests, and creating
+a unified test runner.
+
+### Accepted
+- Added 15 extended integration tests.
+- Tested warning and critical health scores.
+- Tested missing temperature measurements.
+- Tested stale, invalid, and future historical readings.
+- Verified analytics JSON schema.
+- Created a unified runner for all six test suites.
+
+### Modified
+- Reused existing test suites instead of duplicating tests.
+- Extended testing to cover final analytics JSON output.
+
+### Rejected
+- Removing existing regression tests.
+- Treating missing measurements as healthy readings.
+- Using fabricated runtime monitoring data.
+- Committing generated runtime files.
+
+### Verification
+- Original Brain: 77/77 passed.
+- Health Score: 27/27 passed.
+- Weekly Memory: 30/30 passed.
+- Achievements: 26/26 passed.
+- Analytics: 28/28 passed.
+- Extended Integration: 15/15 passed.
+
+Total: 203 passed, 0 failed.
+
+### Run All Tests
+./tests/brain/run_all_tests.sh
+
+### Limitations
+Tests use synthetic historical data.
+Live Collector and Nginx integration remain unverified.
+

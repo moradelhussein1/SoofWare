@@ -499,3 +499,51 @@ testing, and debugging of the weekly memory feature.
   and dynamic threshold configuration.
 - Testing used synthetic data; live Collector integration remains pending.
 - Analytics JSON publication will be implemented in BRN-11.
+
+## BRN-11 - Analytics JSON Integration
+
+### AI Assistance
+AI assisted with integrating Health Score, Weekly Memory,
+and Achievements into a unified analytics JSON file.
+
+### Accepted
+- JSON generation using jq.
+- Schema validation before publication.
+- Atomic file replacement.
+- UTC timestamp formatting.
+- File permissions set to 644.
+- Temporary file cleanup.
+- Preservation of previous JSON when generation fails.
+
+### Modified
+- Added a shared history snapshot so all analytics
+  components process the same historical data.
+- Added configurable output paths for isolated testing.
+- Combined validation, atomic writing, tests, and
+  documentation into one commit.
+
+### Rejected
+- Direct writing to analytics.json without validation.
+- Fabricating scores when historical data is unavailable.
+- Publishing invalid or incomplete JSON.
+- Committing generated runtime data.
+
+### Verification
+- Original Brain: 77 passed.
+- Health Score: 27 passed.
+- Weekly Memory: 30 passed.
+- Achievements: 26 passed.
+- Analytics: 28 passed.
+- Total: 188 passed, 0 failed.
+
+### Integration Notes
+- Default output: data/analytics.json.
+- Missing health scores are represented as null.
+- Achievement IDs follow the BRN-10 implementation.
+- Monitoring coverage is not published as an additional
+  JSON field pending dashboard contract coordination.
+- Live Collector and Nginx integration remain unverified.
+- Continuous 30-second refresh will be implemented in BRN-13.
+- The history snapshot ensures consistent input between
+  analytics components but does not lock Collector writes.
+

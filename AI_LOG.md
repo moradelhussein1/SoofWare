@@ -590,3 +590,10 @@ Total: 203 passed, 0 failed.
 Tests use synthetic historical data.
 Live Collector and Nginx integration remain unverified.
 
+## Animated RAMbo Welcome Introduction
+
+- AI assistance: ChatGPT assisted with SVG animations,
+  the welcome dialog, session storage and replay controls.
+- The original 2D RAMbo design was preserved.
+- Language support and other visual upgrades were excluded.
+- Full integration testing remains pending.

@@ -634,3 +634,161 @@ body.light-mode .mood-list span.active {
 .mood-list {
     display: none !important;
 }
+/* Animated Welcome Introduction */
+
+#welcome-intro {
+    border: none;
+    background: #101A18;
+    color: #F2E9D8;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 20px;
+    position: fixed;
+    inset: 0;
+}
+
+#welcome-intro[open] {
+    display: grid;
+    place-items: center;
+}
+
+#welcome-intro::backdrop {
+    background: #101A18;
+}
+
+.intro-content {
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+.intro-logo {
+    font-size: clamp(36px, 8vw, 64px);
+    color: #34D399;
+    animation: intro-show 0.6s both;
+}
+
+.intro-character svg {
+    width: min(250px, 65vw);
+    height: auto;
+}
+
+.intro-character {
+    animation: intro-enter 1.2s 0.4s both;
+}
+
+.intro-neutral {
+    animation: intro-hide 0.2s 1.6s both;
+}
+
+.intro-smile {
+    animation: intro-show 0.2s 1.6s both;
+}
+
+.intro-wave {
+    transform-box: fill-box;
+    transform-origin: bottom left;
+    animation: intro-waving 0.4s 1.6s
+        4 alternate ease-in-out;
+}
+
+.intro-bubble {
+    background: #1C2B26;
+    border: 1px solid #34D399;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 20px auto;
+    animation: intro-bubble 0.5s 1.9s both;
+}
+
+.intro-bubble h2 {
+    color: #34D399;
+}
+
+.intro-bubble p {
+    line-height: 1.8;
+    animation: intro-show 0.4s 2.4s both;
+}
+
+#skip-intro,
+#replay-intro {
+    background: #1C2B26;
+    color: #F2E9D8;
+    border: 1px solid #34D399;
+    border-radius: 8px;
+    padding: 10px 18px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.intro-closing {
+    animation: intro-hide 0.3s forwards;
+}
+
+@keyframes intro-show {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes intro-hide {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes intro-enter {
+
+    0% {
+        transform: translateX(-80px)
+                   translateY(60px)
+                   rotate(-12deg);
+        opacity: 0;
+    }
+
+    65% {
+        transform: translateY(-18px);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(0, 0) rotate(0);
+        opacity: 1;
+    }
+}
+
+@keyframes intro-waving {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(18deg); }
+}
+
+@keyframes intro-bubble {
+
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #welcome-intro,
+    #welcome-intro * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .intro-neutral {
+        display: none;
+    }
+}
+
+

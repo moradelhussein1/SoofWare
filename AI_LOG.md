@@ -597,3 +597,119 @@ Live Collector and Nginx integration remain unverified.
 - The original 2D RAMbo design was preserved.
 - Language support and other visual upgrades were excluded.
 - Full integration testing remains pending.
+
+## GRD-01 to GRD-10 - Guard Dog Implementation
+
+- Contributor: Morad
+- Date: 2026-12-22
+- AI Tool: ChatGPT
+
+### Accepted Suggestions
+
+- Authentication monitoring using journalctl and jq.
+- Listening port monitoring using ss and baseline comparison.
+- Configurable suspicious process watchlist.
+- SHA-256 file integrity monitoring.
+- Security classification and Egyptian Arabic alerts.
+- Atomic JSON publication.
+- Duplicate alert prevention and recovery events.
+- Unavailable measurement handling.
+- Process locking to prevent duplicate Guard instances.
+- Docker host monitoring with restricted privileges.
+- Automated tests using isolated synthetic data.
+
+### Modified or Rejected Suggestions
+
+- Suspicious processes are treated as anomalies rather
+  than confirmed malicious processes.
+- Automatic process termination and port blocking were excluded.
+- Real system files were not modified during testing.
+- Port baselines require explicit review before changes.
+- Fixed AWK port validation to force numeric comparison
+  instead of potentially comparing port values as strings.
+- Updated regression testing to cover port 8080.
+
+### Verification
+
+- 27 automated checks passed.
+- Live listening port detection verified.
+- Native security status generation verified.
+- Docker single-collection monitoring verified with all
+  four security checks reporting OK.
+- Runtime baseline files excluded from Git.
+
+## BRN-13 - Dockerfile, Continuous Runner and Documentation
+
+### Accepted AI Suggestions
+- Implement a continuous Brain runner with a 30-second refresh interval.
+- Support single-cycle execution using --once.
+- Use Ubuntu 24.04 to match the Collector environment.
+- Run the Brain container as non-root UID/GID 1000.
+- Install Bash, GNU AWK, jq and Coreutils.
+- Document dependencies, configuration, execution and analysis rules.
+
+### Modified AI Suggestions
+- Added error handling so continuous execution can retry failed cycles.
+- Added a non-zero exit status for failed single-cycle execution.
+- Fixed prediction.json permissions before atomic publication.
+- Added support for quoted CSV timestamps.
+- Preserved comma-separated CSV output and existing diagnostic messages.
+
+### Rejected AI Suggestions
+- Modifying shared Docker Compose without team coordination.
+- Running the Brain container with privileged access.
+- Fabricating predictions or health scores for unavailable data.
+- Committing generated runtime JSON or CSV files.
+
+### Testing Results
+- All 203 automated regression tests passed.
+- Zero automated regression test failures.
+- Docker image build completed successfully.
+- Non-root container execution verified.
+- Missing history handled correctly.
+- Continuous refresh and shutdown verified.
+- Tested 17281 synthetic historical measurements.
+- Quoted timestamp processing verified.
+- Prediction and analytics JSON validation passed.
+- Both output files use permissions 644.
+
+### Limitations
+- Live multi-container integration requires team testing.
+- Shared data directory permissions require coordination.
+- Long analysis cycles may exceed the refresh interval.
+- Health score weights and achievement rules require team agreement.
+- Achievement persistence is limited to available historical data.
+
+## Final System Integration
+
+- Contributor: Morad
+- Date: 2026-12-22
+- AI Tool: ChatGPT
+
+### Accepted Suggestions
+
+- Unified launcher for all monitoring components.
+- Collector readiness checks before Brain startup.
+- Service process-group cleanup.
+- Single-instance launcher locking.
+- Integration with the continuous Brain runner.
+- Automatic Guard Dog startup after the Web Server.
+- Combined component and live API testing.
+- Isolated synthetic-data simulation.
+- Simulated analytics, achievements and security alerts.
+
+### Modified Suggestions
+
+- Sleeping duration reduced to 15 seconds only in simulation.
+- Real-world sleeping duration preserved at five minutes.
+- Real disk-filling stress tests replaced with bounded tests
+  and isolated mood simulation for presentation purposes.
+
+### Verification
+
+- Final automated test report: 10 suites passed, 0 failed.
+- Live Analytics API verified.
+- Guard Dog Docker monitoring verified.
+- Sleeping simulation verified.
+- Runtime and simulation data kept separate.
+

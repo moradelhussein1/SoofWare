@@ -133,7 +133,7 @@ if [ "$checkFreshness" -eq 1 ]; then
     now=$(date -u -d "@$referenceEpoch" +%Y-%m-%dT%H:%M:%SZ) || exit 1
     cutoff=$(date -u -d "@$((referenceEpoch - staleSeconds))" +%Y-%m-%dT%H:%M:%SZ) || exit 1
 fi
-LC_ALL=C awk -F, -v checkFreshness="$checkFreshness" -v now="$now" -v cutoff="$cutoff" -v expected="$expectedHeader" '
+LC_ALL=C awk -F, -v OFS="," -v checkFreshness="$checkFreshness" -v now="$now" -v cutoff="$cutoff" -v expected="$expectedHeader" '
 
 function validTimestamp(t, y, m, d, h, mi, s, days) {
     if (t !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z$/)
@@ -169,7 +169,7 @@ function isNumber(value) {
 
 function reject(reason) {
     rejected++
-    print "Rejected row", NR "-", reason > "/dev/stderr"
+    print "Rejected row " NR " - " reason > "/dev/stderr"
 }
 
 {
@@ -191,6 +191,11 @@ NR == 1 {
     if (NF != 19) {
         reject("Incorrect number of columns")
         next
+    }
+
+    if ($1 ~ /^"[^"]+"$/) {
+        sub(/^"/, "", $1)
+        sub(/"$/, "", $1)
     }
 
     if (!validTimestamp($1)) {
@@ -255,8 +260,8 @@ END {
     if (!headerOK)
         exit 1
 
-    print "Accepted rows:", accepted + 0 > "/dev/stderr"
-    print "Rejected rows:", rejected + 0 > "/dev/stderr"
+    print "Accepted rows: " (accepted + 0) > "/dev/stderr"
+    print "Rejected rows: " (rejected + 0) > "/dev/stderr"
 
     if (checkFreshness && usable > 0) {
         print "Fresh metrics: CPU=" (freshCPU+0) " RAM=" (freshRAM+0) " Disk=" (freshDisk+0) > "/dev/stderr"

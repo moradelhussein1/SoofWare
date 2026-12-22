@@ -247,3 +247,62 @@ Made in Egypt. Powered by Linux. Fueled by برسيم.
 </div>
 # SoofWare
 An Egyptian-themed Linux system monitoring pet featuring real-time metrics, predictive analytics, security monitoring, and an interactive dashboard powered by Bash and Docker.
+
+## Running SoofWare
+
+### Real Monitoring
+
+    ./start.sh
+
+Dashboard: http://localhost:8080
+
+The launcher starts Collector, Brain, Guard Dog,
+Desktop Notifier and the Dockerized Web Dashboard.
+
+Press Ctrl+C to stop the running services.
+
+### Automated Testing
+
+Keep the real monitoring application running, then execute:
+
+    ./test.sh
+
+The final test runner includes component tests and
+live API integration checks.
+
+Last verified result: 10 suites passed, 0 failed.
+
+### Live Resource Testing
+
+    ./demo.sh
+
+Runs bounded resource tests against the monitored Ubuntu system.
+These tests may not reach every mood threshold.
+
+### Simulation Mode
+
+    ./simulation.sh
+
+Simulation Dashboard: http://localhost:8081
+
+Simulation Mode uses isolated synthetic monitoring data
+to demonstrate dashboard behavior without stressing the system.
+
+Available moods:
+
+- HAPPY
+- TIRED
+- HUNGRY
+- FEVERISH
+- SCARED
+- WORRIED
+- SLEEPING
+
+Analytics, achievements and security events in simulation
+are illustrative and do not represent actual monitoring results.
+
+The simulated sleeping duration is 15 seconds.
+The real monitoring sleeping duration remains five minutes.
+
+Synthetic data is never added to real monitoring history.
+

@@ -89,6 +89,7 @@ jq -n > "$tempFile" \
 # BRN-06: Validate and atomically publish JSON
 jq -e -f "$scriptDir/validate_prediction.jq" "$tempFile" > /dev/null
 
+chmod 644 "$tempFile"
 mv -f -- "$tempFile" "$outputFile"
 
 echo "Prediction saved to: $outputFile"

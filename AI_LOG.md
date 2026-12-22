@@ -631,3 +631,44 @@ Live Collector and Nginx integration remain unverified.
   four security checks reporting OK.
 - Runtime baseline files excluded from Git.
 
+## BRN-13 - Dockerfile, Continuous Runner and Documentation
+
+### Accepted AI Suggestions
+- Implement a continuous Brain runner with a 30-second refresh interval.
+- Support single-cycle execution using --once.
+- Use Ubuntu 24.04 to match the Collector environment.
+- Run the Brain container as non-root UID/GID 1000.
+- Install Bash, GNU AWK, jq and Coreutils.
+- Document dependencies, configuration, execution and analysis rules.
+
+### Modified AI Suggestions
+- Added error handling so continuous execution can retry failed cycles.
+- Added a non-zero exit status for failed single-cycle execution.
+- Fixed prediction.json permissions before atomic publication.
+- Added support for quoted CSV timestamps.
+- Preserved comma-separated CSV output and existing diagnostic messages.
+
+### Rejected AI Suggestions
+- Modifying shared Docker Compose without team coordination.
+- Running the Brain container with privileged access.
+- Fabricating predictions or health scores for unavailable data.
+- Committing generated runtime JSON or CSV files.
+
+### Testing Results
+- All 203 automated regression tests passed.
+- Zero automated regression test failures.
+- Docker image build completed successfully.
+- Non-root container execution verified.
+- Missing history handled correctly.
+- Continuous refresh and shutdown verified.
+- Tested 17281 synthetic historical measurements.
+- Quoted timestamp processing verified.
+- Prediction and analytics JSON validation passed.
+- Both output files use permissions 644.
+
+### Limitations
+- Live multi-container integration requires team testing.
+- Shared data directory permissions require coordination.
+- Long analysis cycles may exceed the refresh interval.
+- Health score weights and achievement rules require team agreement.
+- Achievement persistence is limited to available historical data.

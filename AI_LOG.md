@@ -590,3 +590,44 @@ Total: 203 passed, 0 failed.
 Tests use synthetic historical data.
 Live Collector and Nginx integration remain unverified.
 
+
+## GRD-01 to GRD-10 - Guard Dog Implementation
+
+- Contributor: Morad
+- Date: 2026-12-22
+- AI Tool: ChatGPT
+
+### Accepted Suggestions
+
+- Authentication monitoring using journalctl and jq.
+- Listening port monitoring using ss and baseline comparison.
+- Configurable suspicious process watchlist.
+- SHA-256 file integrity monitoring.
+- Security classification and Egyptian Arabic alerts.
+- Atomic JSON publication.
+- Duplicate alert prevention and recovery events.
+- Unavailable measurement handling.
+- Process locking to prevent duplicate Guard instances.
+- Docker host monitoring with restricted privileges.
+- Automated tests using isolated synthetic data.
+
+### Modified or Rejected Suggestions
+
+- Suspicious processes are treated as anomalies rather
+  than confirmed malicious processes.
+- Automatic process termination and port blocking were excluded.
+- Real system files were not modified during testing.
+- Port baselines require explicit review before changes.
+- Fixed AWK port validation to force numeric comparison
+  instead of potentially comparing port values as strings.
+- Updated regression testing to cover port 8080.
+
+### Verification
+
+- 27 automated checks passed.
+- Live listening port detection verified.
+- Native security status generation verified.
+- Docker single-collection monitoring verified with all
+  four security checks reporting OK.
+- Runtime baseline files excluded from Git.
+

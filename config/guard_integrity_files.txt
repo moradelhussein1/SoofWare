@@ -1,0 +1,5 @@
+# System files monitored for content changes
+/etc/passwd
+/etc/group
+/etc/hosts
+/etc/fstab
